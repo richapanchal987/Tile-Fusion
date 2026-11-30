@@ -456,6 +456,16 @@ t('answers typed into a box that a later doc edit removes are kept and shown as 
     assert.deepStrictEqual(w.earlier.map(x => x.label + ': ' + x.text), ['becoming a self-regulated learner — One idea that stood out: Self-regulation starts with small goals.']);
   });
 });
+t('a second school domain: staff and trainees can be added with @fountainheadschools.org, other domains are still refused', () => {
+  W.as(ADMIN);
+  W.call('saveStaff', ['jatin.chadha@fountainheadschools.org', 'Jatin Chadha', 'Admin', false]);
+  W.call('enrolTrainee', ['Praveen', 'Praveen.Rao@FountainheadSchools.org', {}, '2026-06-01']);
+  throwsMsg(() => W.api.saveStaff('x@gmail.com', 'X', 'Assessor', false), /@fsksurat\.in or @fountainheadschools\.org/);
+  throwsMsg(() => W.api.enrolTrainee('Y', 'y@fountainheadschools.com', {}, '2026-06-01'), /school email/);
+  me('jatin.chadha@fountainheadschools.org', () => { const b = boot(); assert.strictEqual(b.me.role, 'Admin'); assert.deepStrictEqual(b.config.domains, ['fsksurat.in', 'fountainheadschools.org']); assert.ok(b.tasks.length > 0); });
+  me('praveen.rao@fountainheadschools.org', () => assert.strictEqual(boot().me.role, 'Trainee'));
+  me('', () => { const b = boot(); assert.strictEqual(b.me.role, 'None'); assert.strictEqual(b.tasks, undefined); });
+});
 t('a tester enrolled as a trainee can become a mentor/TL once their training is archived, and assess someone else', () => {
   W.call('enrolTrainee', ['Krishna (testing)', 'krishna@fsksurat.in', {}, '2026-06-01']);
   W.call('enrolTrainee', ['Praman', 'praman@fsksurat.in', {}, '2026-06-01']);

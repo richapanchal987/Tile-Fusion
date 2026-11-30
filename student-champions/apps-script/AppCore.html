@@ -61,7 +61,7 @@ const roleLabel=()=>D.me.role==='Admin'?WD.admin:D.me.role==='Assessor'?WD.asses
 function render(){
   const app=$('#app');
   if(!D){app.innerHTML=`<div class="center">${emptyArt('seed')}<h2>Loading your training</h2><p class="muted">One moment.</p></div>`;return}
-  if(D.me.role==='None'){app.innerHTML=`<div class="center">${emptyArt('lock')}<h1>You're not enrolled yet</h1><p class="muted">You're signed in as ${esc(D.me.email||'an unknown account')}. Ask your Team Leader or an admin to enrol you, then reload this page.</p></div>`;return}
+  if(D.me.role==='None'){app.innerHTML=`<div class="center">${emptyArt('lock')}<h1>You're not enrolled yet</h1>${D.me.email?`<p class="muted">You're signed in as ${esc(D.me.email)}. Ask your Team Leader or an admin to enrol you with exactly this address, then reload this page.</p>`:`<p class="muted">The app could not read your email address, so it cannot tell who you are. Open the link signed in with your school Google account (${D.config.domains.map(d=>'@'+esc(d)).join(' or ')}) and no other account, then reload. If you still see this, tell an admin: your organisation's Google settings may hide your address from the app.</p>`}</div>`;return}
   const staff=isStaff(),pend=staff?pendingTotal():0;
   const tabs=staff?[['review','Reviews'],['trainee',WD.Trainee],['team','Team']].concat(isAdmin()?[['curriculum','Curriculum']]:[]).concat([['guide','Guide']]):[['trainee','My training'],['guide','Guide']];
   const v=UI.view,fe=document.activeElement,focus=fe&&fe.id&&app.contains(fe)?{id:fe.id,a:fe.selectionStart,b:fe.selectionEnd}:null;   // keep the cursor where it was

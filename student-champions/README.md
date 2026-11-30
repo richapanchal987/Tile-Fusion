@@ -35,6 +35,11 @@ The app must be owned by **richa.panchal@fsksurat.in**. Do all of this signed in
 ### Updating the app later
 Change the files in the editor, then **Deploy > Manage deployments > pencil > New version**. The link stays the same. Changes to tasks, weights, rubrics, pass marks, resources, people and settings are made inside the app and need no redeploy. If a change touches only some files, the list below says which, and `FILES.md` lets you check each one.
 
+### More than one school email domain
+`programme.json` lists the accepted domains: `domain` (fsksurat.in) and `extraDomains` (fountainheadschools.org). Staff and trainees can be added with an address at either. Two things outside the code decide whether the second domain really works:
+1. **Who has access** in the Deploy dialog. "Anyone within fsksurat.in" lets in only that domain's accounts; for other domains it must be "Anyone with a Google account". The app still shows nothing to anyone who is not on the staff or trainee list, and the Sheet and Drive folder stay private.
+2. **Whether Google tells the app the person's email.** The app runs as its owner, and Google only reveals a visitor's address to the app when the visitor is in the owner's Google Workspace. If fountainheadschools.org is a separate Workspace, the app may see a blank address and show "The app could not read your email address". Test with one real account from that domain before relying on it.
+
 ## Who can do what
 
 | | New joiner (trainee) | Mentor / TL | Certifying Mentor | Admin |

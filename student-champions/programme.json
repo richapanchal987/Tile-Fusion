@@ -4,6 +4,9 @@
   "name": "Student Champion Training",
   "org": "Fountainhead Student Champion Team",
   "domain": "fsksurat.in",
+  "extraDomains": [
+   "fountainheadschools.org"
+  ],
   "firstAdmin": "richa.panchal@fsksurat.in",
   "firstAdminName": "Richa Panchal",
   "evidenceFolder": "Student Champion Training Evidence (private)",

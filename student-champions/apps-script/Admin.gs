@@ -32,7 +32,7 @@ function enrolTrainee(name, email, people, startDate) {
     name = str_(name, 100); email = norm_(email);
     people = people || {};
     if (!name) throw new Error("Enter the trainee's name.");
-    if (!email.endsWith('@' + CONFIG.DOMAIN)) throw new Error('Use their @' + CONFIG.DOMAIN + ' email address.');
+    if (!isSchoolEmail_(email)) throw new Error('Use their school email address (' + domainsText_() + ').');
     if (ctx.db.trainees.some(t => t.email === email)) throw new Error('This person is already enrolled. If their training was archived, open it in Team and tick Active.');
     if (ctx.db.staff.some(s => s.email === email)) throw new Error('This email belongs to a staff member. Remove them from Staff first.');
     const tr = { email: email, name: name, assessors: checkStaffList_(ctx.db, people.mentors), tl: checkOne_(ctx.db, people.tl),
@@ -67,7 +67,7 @@ function saveStaff(email, name, role, certifies) {
   return withLock_(() => {
     const ctx = context_(); requireAdmin_(ctx.me);
     email = norm_(email); name = str_(name, 100);
-    if (!email.endsWith('@' + CONFIG.DOMAIN)) throw new Error('Use an @' + CONFIG.DOMAIN + ' email address.');
+    if (!isSchoolEmail_(email)) throw new Error('Use a school email address (' + domainsText_() + ').');
     if (!name) throw new Error('Enter a name.');
     role = role === 'Admin' ? 'Admin' : 'Assessor';
     // One account has one role at a time. A trainee who has been archived (for example someone who tested the module) can become staff.

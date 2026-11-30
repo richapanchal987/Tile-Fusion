@@ -15,6 +15,7 @@ const CONFIG = {   // getters, so this file does not need Config.gs to have load
   get APP_NAME() { return PROGRAMME.app.name; },
   get ORG_NAME() { return PROGRAMME.app.org; },
   get DOMAIN() { return PROGRAMME.app.domain; },
+  get DOMAINS() { return [PROGRAMME.app.domain].concat(PROGRAMME.app.extraDomains || []); },   // every school email domain the app accepts
   get FIRST_ADMIN() { return PROGRAMME.app.firstAdmin; },
   get FIRST_ADMIN_NAME() { return PROGRAMME.app.firstAdminName; },
   get EVIDENCE_FOLDER_NAME() { return PROGRAMME.app.evidenceFolder; },
@@ -194,6 +195,10 @@ function readDb_() {
   };
 }
 
+/** True for an address at the school's domain or one of its extra domains. */
+const isSchoolEmail_ = email => CONFIG.DOMAINS.some(d => String(email || '').endsWith('@' + d));
+const domainsText_ = () => CONFIG.DOMAINS.map(d => '@' + d).join(' or ');
+
 function meFromDb_(db) {
   const email = norm_(Session.getActiveUser().getEmail());
   if (!email) return { email: '', role: 'None' };
@@ -206,7 +211,7 @@ function meFromDb_(db) {
 
 function appConfig_() {
   const p = PROGRAMME;
-  return { appName: CONFIG.APP_NAME, orgName: CONFIG.ORG_NAME, domain: CONFIG.DOMAIN, maxFiles: CONFIG.MAX_FILES_PER_TASK, taskTypes: TASK_TYPES,
+  return { appName: CONFIG.APP_NAME, orgName: CONFIG.ORG_NAME, domain: CONFIG.DOMAIN, domains: CONFIG.DOMAINS, maxFiles: CONFIG.MAX_FILES_PER_TASK, taskTypes: TASK_TYPES,
     words: p.words, levels: p.levels, statusLabels: p.statusLabels, scale: p.scale, scaleHelp: p.scaleHelp, outcomes: p.outcomes, aiOptions: p.aiOptions, aiRule: p.aiRule,
     criticalErrors: p.criticalErrors, checklist: p.checklist, evidenceLink: p.words.evidenceLink, defaultReflection: p.defaultReflection, docSections: p.docSections, storagePrefix: p.app.storagePrefix, docName: p.app.moduleDocName };
 }

@@ -12,14 +12,14 @@ In the editor, use **+** then **Script** or **HTML** and give the file the name 
 | `Admin.gs` | Script (.gs) | `Admin` | 234 | 14 KB | `}` |
 | `AppAdmin.html` | HTML | `AppAdmin` | 102 | 20 KB | `</script>` |
 | `AppAssess.html` | HTML | `AppAssess` | 85 | 9 KB | `</script>` |
-| `AppCore.html` | HTML | `AppCore` | 128 | 11 KB | `</script>` |
+| `AppCore.html` | HTML | `AppCore` | 128 | 12 KB | `</script>` |
 | `AppEvents.html` | HTML | `AppEvents` | 124 | 10 KB | `</script>` |
 | `AppFiles.html` | HTML | `AppFiles` | 88 | 8 KB | `</script>` |
 | `AppTeam.html` | HTML | `AppTeam` | 52 | 8 KB | `</script>` |
 | `AppTrainee.html` | HTML | `AppTrainee` | 212 | 23 KB | `</script>` |
 | `AppWork.html` | HTML | `AppWork` | 140 | 12 KB | `</script>` |
 | `Art.html` | HTML | `Art` | 75 | 7 KB | `</script>` |
-| `Code.gs` | Script (.gs) | `Code` | 292 | 16 KB | `}` |
+| `Code.gs` | Script (.gs) | `Code` | 297 | 17 KB | `}` |
 | `Config.gs` | Script (.gs) | `Config` | 19 | 9 KB | `};` |
 | `DocShape.gs` | Script (.gs) | `DocShape` | 318 | 18 KB | `}` |
 | `DocSync.gs` | Script (.gs) | `DocSync` | 190 | 11 KB | `}` |

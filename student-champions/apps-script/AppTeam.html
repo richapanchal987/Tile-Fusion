@@ -32,7 +32,7 @@ function teamAdmin(staff){
     <div class="row"><button class="btn" data-act="trainee-save">Save</button><button class="btn ghost" data-act="trainee-cancel">Cancel</button></div></div>`:''}
   <div class="panel"><h3>Enrol a ${esc(WD.trainee)}</h3>
     <div class="formgrid"><div class="field"><label for="nt-name">Full name</label><input type="text" id="nt-name"></div>
-    <div class="field"><label for="nt-email">School email</label><input type="text" id="nt-email" placeholder="name@${esc(D.config.domain)}"></div>
+    <div class="field"><label for="nt-email">School email</label><input type="text" id="nt-email" placeholder="name@${esc(D.config.domain)}${D.config.domains.length>1?' or name@'+esc(D.config.domains[1]):''}"></div>
     <div class="field"><label for="nt-start">Joining date</label><input type="date" id="nt-start" value="${esc(today)}"></div></div>
     ${peopleFields('nt',staff,{})}
     <p class="hint">Training runs for ${D.config.programmeMonths} months from the joining date, in ${D.config.cycles} ${WD.cycle}s of ${D.config.daysPerCycle} working days (Sundays are not counted).</p>
@@ -41,7 +41,7 @@ function teamAdmin(staff){
     <div class="tablewrap" style="margin:0"><table style="min-width:640px"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>${esc(WD.certifier)}</th><th></th></tr></thead><tbody>
     ${staff.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.email)}</td><td><select aria-label="Role for ${esc(s.name)}" data-staffrole="${esc(s.email)}" data-name="${esc(s.name)}"><option value="Admin" ${s.role==='Admin'?'selected':''}>${esc(WD.admin)}</option><option value="Assessor" ${s.role==='Assessor'?'selected':''}>${esc(WD.assessor)}</option></select></td><td><label class="row"><input type="checkbox" aria-label="${esc(WD.certifier)}: ${esc(s.name)}" data-staffcert="${esc(s.email)}" data-name="${esc(s.name)}" data-role="${esc(s.role)}" ${s.certifies?'checked':''}> Can certify</label></td><td>${s.email===D.me.email?'':`<button class="btn ghost small" data-act="staff-remove" data-email="${esc(s.email)}">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>
     <p class="hint">Everyone on this list can review work as a mentor or TL. ${esc(WD.admin)}s also edit the module and enrol ${WD.trainees}. Tick &ldquo;Can certify&rdquo; for the people who sign off completion; a person can hold any combination.</p>
-    <div class="formgrid"><div class="field"><label for="sf-name">Name</label><input type="text" id="sf-name"></div><div class="field"><label for="sf-email">School email</label><input type="text" id="sf-email" placeholder="name@${esc(D.config.domain)}"></div>
+    <div class="formgrid"><div class="field"><label for="sf-name">Name</label><input type="text" id="sf-name"></div><div class="field"><label for="sf-email">School email</label><input type="text" id="sf-email" placeholder="name@${esc(D.config.domain)}${D.config.domains.length>1?' or name@'+esc(D.config.domains[1]):''}"></div>
     <div class="field"><label for="sf-role">Role</label><select class="big" id="sf-role"><option value="Assessor">${esc(WD.assessor)}</option><option value="Admin">${esc(WD.admin)}</option></select></div>
     <label class="row"><input type="checkbox" id="sf-cert"> Can certify</label>
     <div class="row"><button class="btn" data-act="staff-add">Add</button></div></div></div>
