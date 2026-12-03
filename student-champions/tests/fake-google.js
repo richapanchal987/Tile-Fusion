@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 
 function makeWorld(opts) {
   opts = opts || {};
-  const state = { user: '', props: {}, files: {}, folders: {}, nextId: 1, triggers: [], doc: null, reads: 0, cache: {} };
+  const state = { user: '', props: {}, files: {}, folders: {}, nextId: 1, triggers: [], doc: null, reads: 0, cache: {}, mails: [], mailFail: '' };
   const id = p => p + (state.nextId++);
 
   class Sheet {
@@ -62,8 +62,9 @@ function makeWorld(opts) {
     },
     DriveApp: { createFolder: n => folder(n), getFolderById: i => { if (!state.folders[i]) throw new Error('no folder'); return state.folders[i]; }, getFileById: i => { if (!state.files[i]) throw new Error('no file'); return state.files[i]; } },
     HtmlService: {},
-    ScriptApp: { getProjectTriggers: () => state.triggers, deleteTrigger: t => { state.triggers = state.triggers.filter(x => x !== t); },
+    ScriptApp: { getService: () => ({ getUrl: () => 'https://script.google.com/macros/s/TEST/exec' }), getProjectTriggers: () => state.triggers, deleteTrigger: t => { state.triggers = state.triggers.filter(x => x !== t); },
       newTrigger: fn => { const spec = { fn }; const b = { timeBased: () => b, everyDays: () => b, atHour: () => b, create: () => { state.triggers.push({ getHandlerFunction: () => fn, spec }); return spec; } }; return b; } },
+    MailApp: { sendEmail: o => { if (state.mailFail) throw new Error(state.mailFail); state.mails.push(o); } },
     DocumentApp: docApp(state),
     CacheService: { getScriptCache: () => ({ get: k => (k in state.cache ? state.cache[k] : null), put: (k, v) => { if (String(v).length > 100000) throw new Error('too big'); state.cache[k] = String(v); }, remove: k => { delete state.cache[k]; } }) }
   };
@@ -71,7 +72,7 @@ function makeWorld(opts) {
   const ctx = vm.createContext(sandbox);
   const dir = path.join(__dirname, '..', 'apps-script');
   const files = ['Config.gs', 'Logic.gs', 'SeedData.gs', 'SeedRubrics.gs'].concat(fs.readdirSync(dir).filter(f => /^SeedRubrics\d+\.gs$/.test(f)).sort(),
-    ['Code.gs', 'Store.gs', 'Actions.gs', 'Work.gs', 'Admin.gs', 'DocShape.gs', 'DocSync.gs', 'Migrate.gs']);
+    ['Code.gs', 'Store.gs', 'Actions.gs', 'Work.gs', 'Admin.gs', 'Notify.gs', 'DocShape.gs', 'DocSync.gs', 'Migrate.gs']);
   if (opts.reverse) files.reverse();   // proves the app does not depend on the order files are pasted into the editor
   const src = files.map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
   const names = ['setup', 'getBootstrap', 'getActivityLog', 'saveMyTask', 'saveChecklist', 'uploadEvidence', 'removeEvidence', 'getEvidenceFile', 'assessTask', 'setTaskPlan',

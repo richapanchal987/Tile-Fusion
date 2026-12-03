@@ -44,7 +44,7 @@ function auditInPage() {
   const browser = await chromium.launch(); let bad = 0;
   const open1 = async (p, sel) => { await p.locator(sel + ' > summary').first().click(); };
   const views = [
-    ['trainee home + open task', 'asha@fsksurat.in', async p => { await open1(p, '.task'); await p.waitForTimeout(300); }],
+    ['trainee home + progress details open + open task', 'asha@fsksurat.in', async p => { await p.locator('details.glance > summary').click(); await open1(p, '.task'); await p.waitForTimeout(300); }],
     ['trainee: answer boxes, reflection, comments', 'bina@fsksurat.in', async p => { await p.locator('.node[data-c="1"]').click(); await open1(p, '.task:has-text("Case Studies 01")'); await p.locator('.docbody textarea').first().waitFor(); await p.locator('.docbody textarea').nth(6).fill('typing'); await p.waitForSelector('.savestate:has-text("Saved at")'); }],
     ['trainee: task with checklist', 'chitra@fsksurat.in', async p => { await p.locator('.node[data-c="8"]').click(); await open1(p, '.task'); await p.waitForTimeout(300); }],
     ['trainee: timeline', 'bina@fsksurat.in', async p => { await p.locator('.node[data-c="7"]').click(); await open1(p, '.task:has-text("Dummy Session")'); await p.waitForTimeout(300); }],

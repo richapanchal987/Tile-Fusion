@@ -20,6 +20,7 @@ document.addEventListener('click',e=>{
     case'cert-more':UI.certAll=!UI.certAll;render();break;
     case'sync':run('refreshModuleText',[],'Module text refreshed from the doc','Reading the doc. This can take a minute.');break;
     case'submit':submitTask(form);break;
+    case'save-draft':saveDraft(form);break;
     case'rmfile':openSet.add(UI.tid+'|'+ds.t);run('removeEvidence',[ds.t,ds.fid],'File removed');break;
     case'openfile':openFile(ds.tr,ds.t,ds.fid);break;
     case'viewfile':toggleViewer(ds.tr,ds.t,ds.fid);break;

@@ -8,30 +8,32 @@ In the editor, use **+** then **Script** or **HTML** and give the file the name 
 
 | File | Type | Name in the editor | Lines | Size | Last line |
 |---|---|---|---|---|---|
-| `Actions.gs` | Script (.gs) | `Actions` | 173 | 9 KB | `}` |
+| `Actions.gs` | Script (.gs) | `Actions` | 174 | 9 KB | `}` |
 | `Admin.gs` | Script (.gs) | `Admin` | 234 | 14 KB | `}` |
 | `AppAdmin.html` | HTML | `AppAdmin` | 102 | 20 KB | `</script>` |
 | `AppAssess.html` | HTML | `AppAssess` | 85 | 9 KB | `</script>` |
 | `AppCore.html` | HTML | `AppCore` | 128 | 12 KB | `</script>` |
-| `AppEvents.html` | HTML | `AppEvents` | 124 | 10 KB | `</script>` |
+| `AppEvents.html` | HTML | `AppEvents` | 125 | 10 KB | `</script>` |
 | `AppFiles.html` | HTML | `AppFiles` | 88 | 8 KB | `</script>` |
+| `AppGlance.html` | HTML | `AppGlance` | 27 | 4 KB | `</script>` |
 | `AppTeam.html` | HTML | `AppTeam` | 52 | 8 KB | `</script>` |
-| `AppTrainee.html` | HTML | `AppTrainee` | 212 | 23 KB | `</script>` |
-| `AppWork.html` | HTML | `AppWork` | 140 | 12 KB | `</script>` |
+| `AppTrainee.html` | HTML | `AppTrainee` | 194 | 20 KB | `</script>` |
+| `AppWork.html` | HTML | `AppWork` | 152 | 13 KB | `</script>` |
 | `Art.html` | HTML | `Art` | 75 | 7 KB | `</script>` |
 | `Code.gs` | Script (.gs) | `Code` | 297 | 17 KB | `}` |
 | `Config.gs` | Script (.gs) | `Config` | 19 | 9 KB | `};` |
 | `DocShape.gs` | Script (.gs) | `DocShape` | 318 | 18 KB | `}` |
 | `DocSync.gs` | Script (.gs) | `DocSync` | 190 | 11 KB | `}` |
-| `Index.html` | HTML | `Index` | 26 | 1 KB | `</html>` |
+| `Index.html` | HTML | `Index` | 27 | 1 KB | `</html>` |
 | `Logic.gs` | Script (.gs) | `Logic` | 452 | 24 KB | `}` |
 | `Migrate.gs` | Script (.gs) | `Migrate` | 48 | 3 KB | `}` |
+| `Notify.gs` | Script (.gs) | `Notify` | 42 | 2 KB | `}` |
 | `SeedData.gs` | Script (.gs) | `SeedData` | 57 | 21 KB | `};` |
 | `SeedRubrics.gs` | Script (.gs) | `SeedRubrics` | 18 | 6 KB | `const SEED_RUBRIC_PARTS = () => [SEED_RUBRICS_1, SEED_RUBRICS_2, SEED_` |
 | `SeedRubrics1.gs` | Script (.gs) | `SeedRubrics1` | 126 | 19 KB | `];` |
 | `SeedRubrics2.gs` | Script (.gs) | `SeedRubrics2` | 93 | 20 KB | `];` |
 | `SeedRubrics3.gs` | Script (.gs) | `SeedRubrics3` | 37 | 4 KB | `];` |
 | `Store.gs` | Script (.gs) | `Store` | 110 | 6 KB | `}` |
-| `Styles.html` | HTML | `Styles` | 214 | 19 KB | `</style>` |
-| `Styles2.html` | HTML | `Styles2` | 196 | 16 KB | `</style>` |
+| `Styles.html` | HTML | `Styles` | 226 | 20 KB | `</style>` |
+| `Styles2.html` | HTML | `Styles2` | 194 | 16 KB | `</style>` |
 | `Work.gs` | Script (.gs) | `Work` | 59 | 3 KB | `}` |

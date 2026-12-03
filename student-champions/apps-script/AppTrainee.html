@@ -37,19 +37,6 @@ function certCard(tr){
   return`<div class="ready ${lv}" role="status"><h2>${ico(lv==='certified'?'star':'shield',20)} ${esc(LEVEL[lv])}</h2>${lines.map(l=>`<p>${l}</p>`).join('')}${ctl}</div>`;
 }
 
-function passMarksCard(tr){
-  const s=tr.stats;
-  return`<div class="card"><h3>${ico('target')} Module pass marks <span class="hint">${s.modulesMet} of ${s.modules.length} met</span></h3>
-    <ul class="mods">${s.modules.map(m=>`<li class="${m.met?'met':''}"><span class="mn">${m.id}. ${esc(topicOf(m.id).name)}</span><div class="mod" role="img" aria-label="${m.pct} percent, pass mark ${m.need} percent"><i style="width:${Math.min(100,m.pct)}%"></i><u style="left:${m.need}%"></u></div><b>${m.pct}%<small> / ${m.need}%</small></b></li>`).join('')}</ul>
-    <p class="hint">Each module needs its pass mark (the line) before ${esc(WD.certifier)} can certify you. A module's percentage is the score out of 4 on each of its tasks, weighted, with work not yet assessed counting as zero.</p></div>`;
-}
-
-function dueCard(tr){
-  const items=D.tasks.filter(t=>t.active&&dueState(P(tr,t.id))).map(t=>[t,P(tr,t.id)]).sort((a,b)=>a[1].due.localeCompare(b[1].due)).slice(0,6);
-  if(!items.length)return`<div class="card"><h3>${ico('calendar')} Deadlines</h3><p class="hint">No deadlines set yet. Your mentor or TL agrees a date with you for each task. Training ends ${fmtDate(tr.end)}.</p></div>`;
-  return`<div class="card"><h3>${ico('calendar')} Deadlines</h3><ul class="nextup">${items.map(([t,p])=>`<li><button data-act="goto" data-c="${t.cycle}" data-t="${esc(t.id)}" style="${pcv(t.cycle)}">${ico('calendar',18)}<b>${esc(t.id)} ${esc(t.name)}</b><small class="due-${dueState(p)}">${dueText(p)}</small></button></li>`).join('')}</ul><p class="hint">Training ends ${fmtDate(tr.end)}.</p></div>`;
-}
-
 function pathHtml(tr,cyc){
   const s=tr.stats,N=D.config.cycles,starts=new Set(D.config.phases.map(p=>p.from)),cal=tr.cal||[];
   let h='';
@@ -89,16 +76,11 @@ function vTrainee(){
   ${mine&&CHANGES?changesCard():''}
   <section class="badges" aria-label="Milestones"><h3>${ico('star')} Milestones <span class="hint">${ms.filter(m=>m.on).length} of ${ms.length}</span></h3><ul class="medals">${ms.map(m=>`<li class="medalitem ${m.on?'on':'off'} ${NEWBADGES.has(m.id)&&mine?'new':''}">${medal(m.icon,m.on)}<span class="mt">${esc(m.title)}</span><small>${m.on?'Earned':'Locked'}</small></li>`).join('')}</ul></section>
   <div class="pathwrap"><div class="path">${pathHtml(tr,cyc)}</div></div>
-  <div class="cols">
+  ${glanceHtml(tr)}
+  <div class="cols cyc">
     <section><div class="sechead" style="${pcv(cyc)}"><h2>${WD.Cycle} ${cyc}</h2><span class="muted">${esc(phaseOf(cyc))}${cd?', '+fmtShort(cd.start)+' to '+fmtShort(cd.end):''}, ${tasks.length} task${tasks.length===1?'':'s'}</span></div>
       ${tasks.map(t=>taskCard(tr,t,mine)).join('')||'<div class="empty">No tasks in this '+WD.cycle+'.</div>'}</section>
-    <aside>
-      ${passMarksCard(tr)}
-      <div class="card"><div class="stats">${stat(s.competency,'/100','star','Competency')}${isStaff()?stat(s.gatesPassed,'/'+s.gatesTotal,'shield','Gates passed'):''}</div><p class="hint">Competency is the weighted average score of assessed tasks.${isStaff()?' A high percentage cannot make up for a critical gate that is not passed.':''}</p></div>
-      ${dueCard(tr)}
-      ${nu.length?`<div class="card"><h3>${ico('target')} Next up</h3><ul class="nextup">${nu.map(t=>`<li><button data-act="goto" data-c="${t.cycle}" data-t="${esc(t.id)}" style="${pcv(t.cycle)}">${ico(TYPE_ICON[t.type]||'target',18)}<b>${esc(t.id)} ${esc(t.name)}</b><small>${WD.Cycle} ${t.cycle}${t.gate&&isStaff()?', critical gate':''}</small></button></li>`).join('')}</ul></div>`:''}
-      ${isStaff()?`<div class="card"><details ${openSet.has('gates')?'open':''} data-key="gates"><summary>Critical gates: ${s.gatesPassed} of ${s.gatesTotal}</summary><ul class="gl">${s.gates.map(g=>`<li class="${g.state}"><span class="ic2" aria-hidden="true"></span><span>${esc(g.id)} ${esc(g.name)}<small>${g.state==='pass'?'Passed':g.state==='attention'?'Needs another attempt':WD.Cycle+' '+g.cycle}</small></span></li>`).join('')}</ul></details></div>`:''}
-    </aside>
+
   </div>`;
 }
 
@@ -183,7 +165,7 @@ function taskCard(tr,t,mine){
       ${t.evidence?`<div class="field"><label for="ev-${sl}">${esc(D.config.evidenceLink)}</label><input type="text" id="ev-${sl}" data-w="e" data-t="${esc(t.id)}" value="${esc(p.evidence||'')}" placeholder="A restricted Drive link, or a Nucleus reference"></div>
       ${filesHtml(tr,t,p,true)}
       <div class="filepick"><input type="file" id="up-${sl}" data-up="${esc(t.id)}"><label class="btn ghost small" for="up-${sl}">Attach a file</label> <span class="hint">PDF, Word (.docx), image, text, mp3, m4a or mp4 can be viewed directly in the app; other Office files can only be downloaded, so a PDF is best. Up to ${D.config.maxUploadMb} MB each, ${D.config.maxFiles} files. For anything larger, paste a link.</span></div>`:''}
-      <div class="row"><button class="btn" data-act="submit" ${blocked?'disabled':''}>Submit for review</button>${!listsOk?'<span class="hint">Complete the consent checklist above first.</span>':left<=0?'<span class="hint">No reattempts left.</span>':ss}</div></div>`;
+      <div class="row"><button class="btn ghost" data-act="save-draft">Save draft</button><button class="btn" data-act="submit" ${blocked?'disabled':''}>Submit for review</button>${!listsOk?'<span class="hint">Complete the consent checklist above first.</span>':left<=0?'<span class="hint">No reattempts left.</span>':ss}</div></div>`;
   }else if(p.evidence||(p.files||[]).length){
     block+=`<div class="kv"><h4>Evidence</h4>${evidenceView(tr,t,p)}</div>`;
   }

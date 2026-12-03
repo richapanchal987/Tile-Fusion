@@ -1,0 +1,27 @@
+<script>
+'use strict';
+/* "My progress details": pass marks, competency, deadlines, next up and (for staff) critical gates. Closed by default, above the tasks, so the tasks get the full width. */
+function passMarksCard(tr){
+  const s=tr.stats;
+  return`<div class="card"><h3>${ico('target')} Module pass marks <span class="hint">${s.modulesMet} of ${s.modules.length} met</span></h3>
+    <ul class="mods">${s.modules.map(m=>`<li class="${m.met?'met':''}"><span class="mn">${m.id}. ${esc(topicOf(m.id).name)}</span><div class="mod" role="img" aria-label="${m.pct} percent, pass mark ${m.need} percent"><i style="width:${Math.min(100,m.pct)}%"></i><u style="left:${m.need}%"></u></div><b>${m.pct}%<small> / ${m.need}%</small></b></li>`).join('')}</ul>
+    <p class="hint">Each module needs its pass mark (the line) before ${esc(WD.certifier)} can certify you. A module's percentage is the score out of 4 on each of its tasks, weighted, with work not yet assessed counting as zero.</p></div>`;
+}
+
+function dueCard(tr){
+  const items=D.tasks.filter(t=>t.active&&dueState(P(tr,t.id))).map(t=>[t,P(tr,t.id)]).sort((a,b)=>a[1].due.localeCompare(b[1].due)).slice(0,6);
+  if(!items.length)return`<div class="card"><h3>${ico('calendar')} Deadlines</h3><p class="hint">No deadlines set yet. Your mentor or TL agrees a date with you for each task. Training ends ${fmtDate(tr.end)}.</p></div>`;
+  return`<div class="card"><h3>${ico('calendar')} Deadlines</h3><ul class="nextup">${items.map(([t,p])=>`<li><button data-act="goto" data-c="${t.cycle}" data-t="${esc(t.id)}" style="${pcv(t.cycle)}">${ico('calendar',18)}<b>${esc(t.id)} ${esc(t.name)}</b><small class="due-${dueState(p)}">${dueText(p)}</small></button></li>`).join('')}</ul><p class="hint">Training ends ${fmtDate(tr.end)}.</p></div>`;
+}
+
+const competencyCard=tr=>{const s=tr.stats;return`<div class="card"><div class="stats">${stat(s.competency,'/100','star','Competency')}${isStaff()?stat(s.gatesPassed,'/'+s.gatesTotal,'shield','Gates passed'):''}</div><p class="hint">Competency is the weighted average score of assessed tasks.${isStaff()?' A high percentage cannot make up for a critical gate that is not passed.':''}</p></div>`};
+const nextCard=tr=>{const nu=nextUp(tr);return nu.length?`<div class="card"><h3>${ico('target')} Next up</h3><ul class="nextup">${nu.map(t=>`<li><button data-act="goto" data-c="${t.cycle}" data-t="${esc(t.id)}" style="${pcv(t.cycle)}">${ico(TYPE_ICON[t.type]||'target',18)}<b>${esc(t.id)} ${esc(t.name)}</b><small>${WD.Cycle} ${t.cycle}${t.gate&&isStaff()?', critical gate':''}</small></button></li>`).join('')}</ul></div>`:''};
+const gatesCard=tr=>{const s=tr.stats;return isStaff()?`<div class="card"><details ${openSet.has('gates')?'open':''} data-key="gates"><summary>Critical gates: ${s.gatesPassed} of ${s.gatesTotal}</summary><ul class="gl">${s.gates.map(g=>`<li class="${g.state}"><span class="ic2" aria-hidden="true"></span><span>${esc(g.id)} ${esc(g.name)}<small>${g.state==='pass'?'Passed':g.state==='attention'?'Needs another attempt':WD.Cycle+' '+g.cycle}</small></span></li>`).join('')}</ul></details></div>`:''};
+
+function glanceHtml(tr){
+  const s=tr.stats,due=D.tasks.filter(t=>t.active&&dueState(P(tr,t.id))).length,open=openSet.has('glance');
+  const bits=[`Pass marks ${s.modulesMet} of ${s.modules.length} met`,s.competency==null?'':`Competency ${s.competency}/100`,due?`${due} deadline${due===1?'':'s'}`:'No deadlines set'].filter(Boolean);
+  return`<details class="glance" data-key="glance" ${open?'open':''}><summary><b>${ico('target',18)} Progress details</b><span class="hint">${bits.join(' · ')}</span><span class="glhow" aria-hidden="true"></span></summary>
+    <div class="glgrid"><div>${passMarksCard(tr)}</div><div>${competencyCard(tr)}${dueCard(tr)}</div><div>${nextCard(tr)}${gatesCard(tr)}</div></div></details>`;
+}
+</script>

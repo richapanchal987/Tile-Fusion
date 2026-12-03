@@ -109,6 +109,18 @@ const unsaved=()=>Object.keys(PEND).some(k=>has(PEND[k]))||Object.keys(INFL).som
 window.addEventListener('beforeunload',e=>{if(unsaved()){Object.keys(PEND).forEach(flushSave);e.preventDefault();e.returnValue=''}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')Object.keys(PEND).forEach(flushSave)});
 
+/** Save draft: sends what is typed now and confirms it, so the trainee can stop and finish later. */
+async function saveDraft(form){
+  const tid=form.dataset.t;toast('Saving your draft…');
+  if(!(await flushNow(tid))){toast('Your draft could not be saved. Check your connection and try again; what you typed is kept on this device.',true);return}
+  try{
+    const r=await call('autosaveTask',tid,{}),tr=T(D.me.email);
+    if(tr)tr.p[tid]=Object.assign(P(tr,tid),{status:r.status});
+    const at='Saved at '+hhmm()+'.';SAVE[tid]=Object.assign(SAVE[tid]||{},{text:at});
+    toast('Draft saved at '+hhmm()+'. You can finish it later; the task shows as In progress.');render();
+  }catch(e){toast((e&&e.message)||String(e),true)}
+}
+
 /** Submit: save the last typing, check the reflection is complete, then send for review. */
 async function submitTask(form){
   const tid=form.dataset.t,t=D.tasks.find(x=>x.id===tid),w=WORK[wk(D.me.email,tid)];

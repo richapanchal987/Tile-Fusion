@@ -30,7 +30,8 @@ function saveMyTask(taskId, action, evidence) {
     }
     p.updated = nowStamp_();
     saveProgress_(p);
-    logAction_(ctx.me, action === 'submit' ? 'Submitted' : 'Saved', ctx.me.email, task.id, '');
+    const note = action === 'submit' ? notifySubmitted_(ctx.me, ctx.tr, task, p) : '';
+    logAction_(ctx.me, action === 'submit' ? 'Submitted' : 'Saved', ctx.me.email, task.id, note);
     return getBootstrap();
   });
 }

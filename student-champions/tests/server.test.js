@@ -466,6 +466,29 @@ t('a second school domain: staff and trainees can be added with @fountainheadsch
   me('praveen.rao@fountainheadschools.org', () => assert.strictEqual(boot().me.role, 'Trainee'));
   me('', () => { const b = boot(); assert.strictEqual(b.me.role, 'None'); assert.strictEqual(b.tasks, undefined); });
 });
+t('email: the TL is told when a trainee submits (mentors if there is no TL); never the trainee\'s answers; a failed email never blocks the submission', () => {
+  W.as(ADMIN);
+  W.call('enrolTrainee', ['Gita', 'gita@fsksurat.in', { mentors: ['mentor@fsksurat.in'], tl: 'tl@fsksurat.in' }, '2026-06-01']);
+  W.call('enrolTrainee', ['Hari', 'hari@fsksurat.in', { mentors: ['mentor@fsksurat.in'] }, '2026-06-01']);
+  W.call('enrolTrainee', ['Ila', 'ila@fsksurat.in', {}, '2026-06-01']);
+  const send = who => me(who, () => { W.call('autosaveTask', ['3.2', { evidence: 'https://x.example/1', r: { 'r-default': 'SECRET-REFLECTION-TEXT' } }]); W.call('saveMyTask', ['3.2', 'submit', 'https://x.example/1']); });
+  W.state.mails.length = 0;
+  send('gita@fsksurat.in');
+  assert.strictEqual(W.state.mails.length, 1); let m = W.state.mails[0];
+  assert.strictEqual(m.to, 'tl@fsksurat.in'); assert.match(m.subject, /Gita submitted 3\.2 Find a Book for review/);
+  assert.ok(m.body.includes('https://script.google.com/macros/s/TEST/exec') && !m.body.includes('SECRET-REFLECTION-TEXT') && !m.body.includes('x.example'), 'a link to the app, and none of what the trainee wrote');
+  send('hari@fsksurat.in'); assert.strictEqual(W.state.mails[1].to, 'mentor@fsksurat.in', 'no TL: the mentors');
+  send('ila@fsksurat.in'); assert.strictEqual(W.state.mails.length, 2, 'nobody to tell: no email, and no error');
+  me('mentor@fsksurat.in', () => W.call('assessTask', ['gita@fsksurat.in', '3.2', { criteria: Object.fromEntries(boot().rubrics.filter(r => r.task === '3.2' && r.use === 'score').map(r => [r.order, 1])), feedback: 'Please redo.' }]));
+  send('gita@fsksurat.in'); assert.match(W.state.mails[2].subject, /Gita resubmitted 3\.2/);
+  W.state.mailFail = 'Service invoked too many times for one day: email';
+  me('hari@fsksurat.in', () => { W.call('autosaveTask', ['3.1', { r: { 'r-default': 'x' } }]); assert.doesNotThrow(() => W.call('saveMyTask', ['3.1', 'submit', 'https://x.example/2'])); });
+  W.state.mailFail = '';
+  const log = W.call('getActivityLog', []).map(x => [x.action, x.detail].join(': ')).join('\n'); 
+  assert.ok(/Email not sent: Service invoked too many times/.test(log) && /emailed tl@fsksurat\.in/.test(log));
+  me('hari@fsksurat.in', () => assert.strictEqual(tr(boot(), 'hari@fsksurat.in').p['3.1'].status, 'submitted', 'the submission went through'));
+  me('gita@fsksurat.in', () => { W.call('autosaveTask', ['3.1', { r: { 'r-default': 'x' } }]); W.state.mails.length = 0; W.call('saveMyTask', ['3.1', 'save', 'https://x.example/3']); assert.strictEqual(W.state.mails.length, 0, 'saving a draft sends nothing'); });
+});
 t('a tester enrolled as a trainee can become a mentor/TL once their training is archived, and assess someone else', () => {
   W.call('enrolTrainee', ['Krishna (testing)', 'krishna@fsksurat.in', {}, '2026-06-01']);
   W.call('enrolTrainee', ['Praman', 'praman@fsksurat.in', {}, '2026-06-01']);

@@ -7,6 +7,7 @@
   "extraDomains": [
    "fountainheadschools.org"
   ],
+  "notifyOnSubmit": true,
   "firstAdmin": "richa.panchal@fsksurat.in",
   "firstAdminName": "Richa Panchal",
   "evidenceFolder": "Student Champion Training Evidence (private)",
